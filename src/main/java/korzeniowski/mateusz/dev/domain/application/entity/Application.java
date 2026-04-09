@@ -2,7 +2,7 @@ package korzeniowski.mateusz.dev.domain.application.entity;
 
 import jakarta.persistence.*;
 import korzeniowski.mateusz.dev.domain.application.constant.ApplicationStage;
-import korzeniowski.mateusz.dev.domain.user.entity.User;
+import korzeniowski.mateusz.dev.domain.user.entity.AppUser;
 
 @Entity
 @Table(name = "application")
@@ -13,8 +13,8 @@ public class Application {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User user;
+    @JoinColumn(name = "app_user_id")
+    private AppUser user;
 
     @Column(name = "company_name")
     private String companyName;
