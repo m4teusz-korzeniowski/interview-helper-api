@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:mariadb://localhost:3306/interview_helper
+    username: interview_helper_app
+    password: pass1234
+    driver-class-name: org.mariadb.jdbc.Driver
