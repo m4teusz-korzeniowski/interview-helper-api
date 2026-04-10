@@ -8,22 +8,22 @@ ROOT_PASS=root
 IMAGE_NAME=mariadb:latest
 
 if [ "$(docker ps -aq -f name=^/${CONTAINER_NAME}$)" ]; then
-    echo "Kontener $CONTAINER_NAME już istnieje."
+    echo "$CONTAINER_NAME container already exists."
 
     if [ ! "$(docker ps -q -f name=^/${CONTAINER_NAME}$)" ]; then
-        echo "Uruchamianie zatrzymanego kontenera $CONTAINER_NAME..."
+        echo "Starting stopped container $CONTAINER_NAME..."
         docker start $CONTAINER_NAME
     else
-        echo "Kontener $CONTAINER_NAME jest już uruchomiony."
+        echo "Container $CONTAINER_NAME is already running."
     fi
-    echo "Czekanie na gotowość bazy danych..."
+    echo "Waiting for database to be ready..."
     until docker exec $CONTAINER_NAME mariadb --protocol=TCP -u root -p$ROOT_PASS -e "SELECT 1" >/dev/null 2>&1; do
       echo -n "."
       sleep 2
     done
-    echo -e "\nBaza danych jest gotowa."
+    echo -e "\nDatabase is ready."
 else
-    echo "Tworzenie i uruchamianie nowego kontenera $CONTAINER_NAME..."
+    echo "Creating and starting new container $CONTAINER_NAME..."
     docker run --name $CONTAINER_NAME \
       -e MARIADB_ROOT_PASSWORD=$ROOT_PASS \
       -e MARIADB_DATABASE=$DB_NAME \
@@ -32,15 +32,15 @@ else
       -p 3306:3306 \
       -d $IMAGE_NAME
 
-    echo "Czekanie na gotowość bazy danych..."
+    echo "Waiting for database to be ready..."
     until docker exec $CONTAINER_NAME mariadb --protocol=TCP -u root -p$ROOT_PASS -e "SELECT 1" >/dev/null 2>&1; do
       echo -n "."
       sleep 2
     done
-    echo -e "\nBaza danych jest gotowa."
+    echo -e "\nDatabase is ready."
 fi
 
-echo "Weryfikacja bazy danych i uprawnień użytkownika..."
+echo "Verifying database and user permissions..."
 docker exec $CONTAINER_NAME mariadb --protocol=TCP -u root -p$ROOT_PASS -e "
 CREATE DATABASE IF NOT EXISTS \`$DB_NAME\`;
 CREATE USER IF NOT EXISTS '$DB_USER'@'%' IDENTIFIED BY '$DB_PASS';
@@ -48,4 +48,4 @@ GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'%';
 FLUSH PRIVILEGES;
 "
 
-echo "Skrypt zakończony. Kontener pracuje w tle."
+echo "Script finished. Container is running in the background."
